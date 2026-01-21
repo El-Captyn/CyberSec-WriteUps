@@ -1,1 +1,90 @@
-https://medium.com/@caydenhowell47/thm-summit-write-up-8528e7deea34
+Link to post https://medium.com/@caydenhowell47/thm-summit-write-up-8528e7deea34
+
+This room focuses on giving a real-world example of the Pyramid of Pain in action, allowing me to put my knowledge to the test and chase an adversary to the end. This room focuses on several of the “Phases” or “Tiers” of the Pyramid of Pain and they will be labeled in the order in which they are seen throughout the lab.
+
+*Answers will be hidden as requested by THM*
+
+Press enter or click to view image in full size
+
+The Lab starts with opening a VM provided in the room by THM, inside this VM you are met with an email giving a list of detailed instructions on how to proceed. I have attached this email below:
+
+Press enter or click to view image in full size
+
+1st email from Sphinx
+1st Objective : Find a way to uniquely identify this file and filter it with a detection rule
+
+To achieve my first task, I begin by using the provided “malware sandbox” tool to analyze the attached “sample1.exe” file. Within this file I found that it is identifiable with a unique SHA256 hash; taking this hash and moving to the “Manage Hashes” tool I successfully add the hash to the block list and chase the adversary to the next level in the pyramid. (Phase 1 : Hash Values)
+
+Press enter or click to view image in full size
+
+Hash Blocklist
+After blocking the hash, I received another email with the flag I was looking for to complete this level as long as more instructions on how to move forward.
+
+Press enter or click to view image in full size
+
+2nd email from Sphinx
+2nd Objective : The adversary has upgraded his tactics, time to find a NEW way to stop his file from causing any harm
+
+Taking this 2nd sample and running it through analysis in the Malware Sandbox has revealed some more information about this attack, looking through the connections section shows that there was an external connection made to an unfamiliar ASN (Autonomous System Number). I took the IP address shown in this connection and created a firewall rule that deny any outgoing connections to that IP address. This left me with a new email in my inbox and the flag that I had been looking for. (Phase 2 : IP Addresses)
+
+Press enter or click to view image in full size
+
+Firewall Active Rules
+After setting the firewall rule, I returned to my inbox and received the following email from Sphinx :
+
+Press enter or click to view image in full size
+
+3rd Email from Sphinx
+3rd Objective : Sphinx has worked his way around the firewall rule, find a new way to stop his attack
+
+Same as the previous objectives, analyze the “sample3.exe” file in the malware sandbox and find clues to help in the investigation. After analyzing, you get a look at some HTTP web requests and more connections. Using this I was able to determine my next steps.
+
+Press enter or click to view image in full size
+
+Network Activity (HTTP Requests and Connections)
+This VM has a DNS Rule Manager tool within it, there I was able to create a rule that denied any traffic from the suspicious domain I found earlier. Thus, completing (Phase 3 : Domain Names)
+
+
+DNS Rule
+This leads us back to the inbox for yet another email from Sphinx :
+
+Press enter or click to view image in full size
+
+4th email from Sphinx
+4th Objective : Sphinx has made changes to the host, find out what and how to stop it.
+
+The malware sandbox analysis shows us that their has been some suspicious activity in the Registry, looking further into this
+
+Press enter or click to view image in full size
+
+Using this information and a tool that lets me create rule to set off an alert in the SOC teams SIEM anytime that suspicious registry edit is made. This same rule also gets a category assigned to it under the MITRE ATT&CK framework which helps the SOC team and others in the community grow their defenses and learn about the attacks. This is the end of (Phase 4: Host Artifacts ) and now we are onto the next with yet another email from Sphinx
+
+*As a heads up we will be skipping Phase 5: network artifacts in this lab and moving straight to Phase 6, revealed at the end of this section.*
+
+Press enter or click to view image in full size
+
+5th email from Sphinx
+5th Objective : Sphinx has obfuscated his “heavy lifting” so now we can’t see most of the information we’ve used to construct previous rules; lets use the outgoing connections attachment to construct a new method
+
+We have really started to get under his skin now! This email is slightly different from the rest as it has an additional attachment outside of the “sampleX.exe” file we’ve received with each one so far. Opening the new attachment shows us a list of outgoing connections, and we can notice something weird, it looks like there is a 97 byte packet sent every 30 minutes to the same IP address. This is similar to activity that is an indicator of a command and control server making communications.
+
+Press enter or click to view image in full size
+
+outgoing_connections.log
+Using the same tool from Phase 4, I am able to craft a rule with specific conditions to block the network connection due to the size of the file, frequency of the attack, and the port it uses. This is the same tool that allows me to assign it to a ATT&CK tactic to better help the community, this one being labeled command & control. We have successfully driven Sphinx off of (Phase 6: tools)
+
+Press enter or click to view image in full size
+
+6th email from Sphinx
+As our reward, we are presented with our 6th and final email from Sphinx as well as a flag. We are so close to chasing him off for good! In this email we are given yet another sample.exe and a new attachment, we are to a point that this same attacker has hit us so frequently its time to make special rules based on the personal way this individual constructs and executes his attacks.
+
+Press enter or click to view image in full size
+
+commands.log file
+6th objective: Construct a method to block Sphinx based of their personal methodology
+
+Using the provided commands.log file, we can see that this attacker will setup a .log file in the hosts %TEMP% folder and use this file to exfiltrate all of the data it manages to collect. I can take this information and create a rule that will alert us whenever this attack signature is detected on one of our endpoints. After implementing such a rule we are presented with a final flag, and a sign off message from Sphinx, admitting defeat. Phase 7 : TTPs (Tactics, Techniques, and procedures) completed!
+
+Press enter or click to view image in full size
+
+With all that hard work we have successfully chased Sphinx all the way up the Pyramid of Pain and out of our network! We also learned quite a few ways to beef up our own security in the process while also being exposed to real world examples of problematic looking results in logs and being able to parse out the useful information. All in all this lab was super fun to complete and was really helpful in solidifying my understand of the Pyramid. If I had to give it criticism I would say it does hold your hand a bit in terms of making it obvious about what tools you’d need to use to complete your objectives, but I guess that’s just part of the Pyramid of Pain, specific problems have specific solutions.. until they don’t !
